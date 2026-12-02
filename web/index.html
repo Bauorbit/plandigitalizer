@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="de" data-version="0ed6834b33">
+<html lang="de" data-version="8c2efd5f5f">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -42,7 +42,7 @@
         <span class="drop-title">Plan hier ablegen</span>
         <span class="drop-sub">Foto, Scan oder PDF</span>
         <span class="btn btn-secondary drop-btn">oder Datei auswählen</span>
-        <span class="drop-formats">JPG · PNG · WEBP · PDF</span>
+        <span class="drop-formats">JPG · PNG · WEBP · TIFF · PDF</span>
         <span class="drop-busy" aria-live="polite"><span class="spinner"></span> Datei wird geöffnet …</span>
       </label>
       <div class="engine-load" id="engineLoad" role="status" aria-live="polite">
@@ -57,6 +57,7 @@
         <div>
           <h2 id="h-preview" class="file-name"></h2>
           <p class="muted file-meta"></p>
+          <label class="page-pick" id="pagePick" for="pageSel" hidden>Seite <select id="pageSel"></select></label>
         </div>
         <button class="link" data-action="reset">Andere Datei</button>
       </div>
@@ -195,6 +196,9 @@
           </a>
           <a class="dl-alt" id="dlObj" download title="Alternative für ältere Programme und die macOS-Vorschau">als OBJ</a>
         </div>
+      </div>
+      <div class="actions center" id="bauorbitBox" hidden>
+        <button class="btn btn-secondary" type="button" id="toBauorbit">In Bauorbit-Projekt übernehmen</button>
       </div>
       <p class="muted small cad-hint" id="bimHint"></p>
       <p class="muted small cad-hint" id="cadHint"></p>

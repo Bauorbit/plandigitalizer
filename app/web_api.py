@@ -43,9 +43,9 @@ def stages() -> str:
     return json.dumps(STAGES)
 
 
-def load(path: str) -> str:
+def load(path: str, page: int = 0) -> str:
     try:
-        plan = load_plan(Path(path))
+        plan = load_plan(Path(path), page)
         jpg, w, h = make_preview(plan)
         OUT.mkdir(parents=True, exist_ok=True)
         (OUT / "preview.jpg").write_bytes(jpg)
@@ -54,7 +54,7 @@ def load(path: str) -> str:
         return _err(exc)
 
 
-def prepare(path: str) -> str:
+def prepare(path: str, page: int = 0) -> str:
     """Schritt 1: Laden + Bildkorrektur. Liefert die Bilder für Tesseract.js."""
     try:
         _state.clear()
@@ -63,7 +63,7 @@ def prepare(path: str) -> str:
         from .pipeline import semantic as _sem
         _sem.TIMING = True
         _t0 = _t.time()
-        st = stage_prepare(Path(path))
+        st = stage_prepare(Path(path), page=page)
         print(f"[PD-TIMING] prepare total {_t.time() - _t0:.1f}s")
         imgs, k = ocr_images(st.prep.gray)
         files = []

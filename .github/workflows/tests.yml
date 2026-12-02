@@ -17,4 +17,4 @@ jobs:
       - name: Python-Pakete installieren
         run: pip install -r requirements-dev.txt
       - name: Tests ausführen
-        run: pytest -q
+        run: python -m pytest -q   # als Modul, damit der Ordner app/ gefunden wird

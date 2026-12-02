@@ -94,6 +94,8 @@ main.wrap { flex: 1; padding-top: 72px; padding-bottom: 48px; }
 .bar { display: flex; align-items: center; justify-content: space-between; gap: 16px; margin-bottom: 16px; flex-wrap: wrap; }
 .file-name { font-size: 18px; word-break: break-all; }
 .file-meta { margin: 2px 0 0; font-size: 13px; }
+.page-pick { display: inline-flex; align-items: center; gap: 6px; margin-top: 6px; font-size: 13px; }
+.page-pick[hidden], #bauorbitBox[hidden] { display: none; }
 .preview-box { border: 1px solid var(--line); border-radius: var(--radius); background: var(--surface); padding: 16px; display: flex; justify-content: center; }
 .preview-stage { position: relative; display: inline-block; max-width: 100%; }
 .preview-stage img { display: block; max-width: 100%; max-height: 54vh; border-radius: 4px; box-shadow: 0 0 0 1px var(--line); }

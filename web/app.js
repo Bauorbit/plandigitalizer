@@ -44,7 +44,7 @@
   async function upload(file) {
     const okExt = /\.(jpe?g|png|webp|pdf|tiff?|bmp)$/i.test(file.name);
     if (!okExt) {
-      showError("Dateiformat wird nicht unterstützt. Erlaubt sind JPG, PNG, WEBP und PDF.");
+      showError("Dateiformat wird nicht unterstützt. Erlaubt sind JPG, PNG, WEBP, TIFF und PDF.");
       return;
     }
     if (file.size > 80 * 1024 * 1024) {
@@ -55,16 +55,11 @@
     drop.classList.add("busy");
     try {
       const data = await engine.load(file);
-      trackUrl(data.previewUrl);
       state.loaded = true;
       $(".file-name").textContent = file.name;
-      const mp = (data.width * data.height / 1e6).toFixed(1);
-      let meta = `${data.width} × ${data.height} px · ${mp} MP`;
-      if (data.pages > 1) meta += ` · PDF mit ${data.pages} Seiten (Seite 1 wird verarbeitet)`;
-      $(".file-meta").textContent = meta;
-      const img = $("#previewImg");
-      img.onload = () => { resetCalibration(); };
-      img.src = data.previewUrl;
+      $("#pagePick").hidden = !(data.pages > 1);
+      $("#pageSel").innerHTML = Array.from({ length: data.pages || 1 }, (_, i) => `<option value="${i}">${i + 1} von ${data.pages}</option>`).join("");
+      showPreview(data);
       show("preview");
     } catch (err) {
       showError(err.detail || err.message);
@@ -73,6 +68,25 @@
       fileInput.value = "";
     }
   }
+
+  function showPreview(data) {
+    trackUrl(data.previewUrl);
+    const mp = (data.width * data.height / 1e6).toFixed(1);
+    $(".file-meta").textContent = `${data.width} × ${data.height} px · ${mp} MP`;
+    const img = $("#previewImg");
+    img.onload = () => { resetCalibration(); };
+    img.src = data.previewUrl;
+  }
+
+  // Mehrseitige PDF: Seite wählen (z. B. ein Geschoss pro Seite)
+  $("#pageSel").addEventListener("change", async (e) => {
+    if (state.busy) return;
+    state.busy = true; e.target.disabled = true;
+    const btn = $('[data-action="process"]'); btn.disabled = true;
+    try { showPreview(await engine.loadPage(Number(e.target.value))); }
+    catch (err) { showError(err.detail || err.message); }
+    finally { state.busy = false; e.target.disabled = false; btn.disabled = false; }
+  });
 
   function trackUrl(u) { state.urls.push(u); return u; }
 
@@ -301,6 +315,19 @@
     setMode(window.matchMedia("(max-width: 720px)").matches ? "vector" : "split");
     show("result");
     requestAnimationFrame(fit);
+  }
+
+  // ------------------------------------------------------------ Übergabe an Bauorbit
+  // Nur wenn die Seite in Bauorbit (iframe) läuft und nur auf Klick: Vektor-PDF an das übergeordnete Fenster.
+  if (window.parent !== window) {
+    $("#bauorbitBox").hidden = false;
+    $("#toBauorbit").addEventListener("click", async () => {
+      const dl = currentDownloads.pdf;
+      if (!dl) return;
+      const bytes = await (await fetch(dl.url)).arrayBuffer();
+      window.parent.postMessage({ typ: "bauorbit-werkzeug-export", werkzeug: "plandigitalizer",
+        daten: { quelle: "plandigitalizer", version: 1, name: dl.name, pdf: bytes } }, "*", [bytes]);
+    });
   }
 
   // ------------------------------------------------------------ BIM / 3D

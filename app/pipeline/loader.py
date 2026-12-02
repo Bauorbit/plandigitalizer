@@ -36,17 +36,18 @@ class LoadedPlan:
     pages: int = 1
 
 
-def load_plan(path: Path) -> LoadedPlan:
+def load_plan(path: Path, page: int = 0) -> LoadedPlan:
+    """``page``: Seite bei mehrseitigen PDF (ab 0)."""
     ext = path.suffix.lower()
     if ext not in ALLOWED_EXT:
         raise PlanError("Dateiformat wird nicht unterstützt.",
                         f"Erlaubt sind: {', '.join(sorted(e[1:].upper() for e in ALLOWED_EXT))}.")
     if ext in PDF_EXT:
-        return _load_pdf(path)
+        return _load_pdf(path, page)
     return _load_image(path)
 
 
-def _load_pdf(path: Path) -> LoadedPlan:
+def _load_pdf(path: Path, page_index: int = 0) -> LoadedPlan:
     try:
         doc = fitz.open(path)
     except Exception as exc:  # noqa: BLE001
@@ -57,7 +58,7 @@ def _load_pdf(path: Path) -> LoadedPlan:
             raise PlanError("Die PDF-Datei ist passwortgeschützt.", "Bitte eine ungeschützte Version hochladen.")
         if doc.page_count == 0:
             raise PlanError("Die PDF-Datei enthält keine Seiten.")
-        page = doc[0]
+        page = doc[max(0, min(int(page_index), doc.page_count - 1))]
         long_in = max(page.rect.width, page.rect.height) / 72.0
         dpi = PDF_RENDER_DPI
         if long_in * dpi > MAX_RENDER_PX:

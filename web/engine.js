@@ -93,7 +93,13 @@
   async function load(file) {
     await start();
     const bytes = await file.arrayBuffer();
-    const r = await call({ type: "load", name: file.name, bytes }, null, [bytes]);
+    return loaded(await call({ type: "load", name: file.name, bytes }, null, [bytes]));
+  }
+
+  /** Andere Seite der geladenen PDF (ab 0) */
+  async function loadPage(page) { return loaded(await call({ type: "load", page })); }
+
+  function loaded(r) {
     return { width: r.width, height: r.height, pages: r.pages,
       previewUrl: URL.createObjectURL(new Blob([r.preview], { type: "image/jpeg" })) };
   }
@@ -121,5 +127,5 @@
     if (worker && ready) ready.then(() => worker.postMessage({ type: "cleanup" })).catch(() => {});
   }
 
-  window.PlanEngine = { start, load, process, cleanup, get stages() { return stages; } };
+  window.PlanEngine = { start, load, loadPage, process, cleanup, get stages() { return stages; } };
 })();

@@ -20,7 +20,7 @@ def main() -> None:
     files = sorted(p for p in SRC.rglob("*") if p.suffix in (".py", ".onnx") and "__pycache__" not in p.parts)
     with zipfile.ZipFile(OUT, "w", zipfile.ZIP_DEFLATED) as z:
         for p in files:
-            info = zipfile.ZipInfo(str(p.relative_to(ROOT)), date_time=(2020, 1, 1, 0, 0, 0))
+            info = zipfile.ZipInfo(p.relative_to(ROOT).as_posix(), date_time=(2020, 1, 1, 0, 0, 0))
             info.compress_type = zipfile.ZIP_DEFLATED
             z.writestr(info, p.read_bytes())
     digest = hashlib.sha256(OUT.read_bytes()).hexdigest()[:10]

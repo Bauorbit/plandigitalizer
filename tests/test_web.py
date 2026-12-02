@@ -11,7 +11,7 @@ def test_app_zip_is_current():
     z = zipfile.ZipFile(ROOT / "web" / "py" / "app.zip")
     packed = {n: z.read(n) for n in z.namelist()}
     for p in [*(ROOT / "app").rglob("*.py"), *(ROOT / "app").rglob("*.onnx")]:
-        rel = str(p.relative_to(ROOT))
+        rel = p.relative_to(ROOT).as_posix()
         assert rel in packed, f"{rel} fehlt – bitte 'python3 tools/build_web.py' ausführen"
         assert packed[rel] == p.read_bytes(), f"{rel} veraltet – bitte 'python3 tools/build_web.py' ausführen"
 
@@ -28,3 +28,17 @@ def test_web_files_present():
 def test_model_present():
     m = ROOT / "app" / "models" / "plannet.onnx"
     assert m.exists() and 0.5e6 < m.stat().st_size < 20e6
+
+
+def test_pdf_page_selection(tmp_path):
+    import pymupdf
+    from app.pipeline.loader import load_plan
+    doc = pymupdf.open()
+    doc.new_page(width=200, height=100)
+    doc.new_page(width=100, height=200)
+    f = tmp_path / "zwei.pdf"
+    doc.save(f)
+    a, b = load_plan(f), load_plan(f, 1)
+    assert a.pages == b.pages == 2
+    assert a.image.shape[1] > a.image.shape[0] and b.image.shape[0] > b.image.shape[1]
+    assert load_plan(f, 99).image.shape == b.image.shape   # ungültige Seite -> letzte

@@ -26,7 +26,7 @@ Die gesamte Verarbeitung läuft **im Browser**. Pläne werden nicht hochgeladen,
 
 | Bereich | Umfang |
 |---|---|
-| **Eingabe** | JPG, PNG, WEBP, TIFF, PDF (erste Seite) – Scan, Handyfoto, Handskizze |
+| **Eingabe** | JPG, PNG, WEBP, TIFF, PDF (Seite wählbar) – Scan, Handyfoto, Handskizze |
 | **Ausrichtung** | Schräglage bis ±45° aus den erkannten Wänden · Perspektive entzerrt (Blatt auf Tisch *oder* schräg fotografiert ohne sichtbaren Blattrand) · Blaupausen/Negative |
 | **Bildkorrektur** | Schatten/Hintergrund, Kontrast, Rauschen, Schwarz-Weiss, Lückenschluss |
 | **Erkennung** | Wände, Fenster, Türen pro Pixel durch ein lokal laufendes neuronales Netz; dünne Leichtbauwände zusätzlich aus gezeichneten Doppellinien; Möbel, Schraffuren, Fremdtexte werden verworfen |
@@ -149,10 +149,10 @@ Jedes Bauteil trägt den Eigenschaftssatz **`PlanDigitalizer_Herkunft`** („aus
 - Ein um 90° gedrehter Plan (Hochformat ↔ Querformat) bleibt so, wie er fotografiert wurde.
 - Schräg fotografierte Pläne werden entzerrt; das Seitenverhältnis kann dabei um einige Prozent abweichen (geometrisch nicht eindeutig bestimmbar). Für massgenaues Arbeiten einen Scan oder ein möglichst frontales Foto verwenden.
 - IFC/3D: Treppen vereinfacht; kein Dach.
-- Mehrseitige PDF: nur Seite 1.
+- Mehrseitige PDF: eine Seite pro Durchgang (Seite wählbar).
 - Sehr grosse Pläne können auf Handys am Arbeitsspeicher scheitern – dann Computer verwenden.
 
-Sinnvolle Erweiterungen: mehrseitige PDF (ein Geschoss pro Seite) · Vektor-PDFs direkt übernehmen · schräge Wände im 3D-Modell · Nachtraining mit eigenen, anonymisierten Bestandesplänen (siehe unten).
+Sinnvolle Erweiterungen: mehrere Geschosse in einem Durchgang (ein Modell) · Vektor-PDFs direkt übernehmen · schräge Wände im 3D-Modell · Nachtraining mit eigenen, anonymisierten Bestandesplänen (siehe unten).
 
 ---
 

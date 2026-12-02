@@ -57,10 +57,11 @@ def run_pipeline(path: Path, calibration: dict | None = None,
     return stage_finish(st, texts, ocr_available(), calibration, progress, essential_only=essential_only)
 
 
-def stage_prepare(path: Path, progress: Callable[[int], None] = lambda i: None, use_model: bool = True) -> Stage1:
+def stage_prepare(path: Path, progress: Callable[[int], None] = lambda i: None, use_model: bool = True,
+                  page: int = 0) -> Stage1:
     t_start = time.time()
     progress(0)
-    plan = load_plan(path)
+    plan = load_plan(path, page)
     use_model = use_model and semantic.available()
     prep = prepare(plan.image, deskew=not use_model)
     warnings = list(prep.warnings)

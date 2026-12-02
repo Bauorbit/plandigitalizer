@@ -51,6 +51,7 @@ function writeInput(name, bytes) {
 
 let inputPath = null;
 let jobName = "Plan";
+let page = 0;              // Seite bei mehrseitigen PDF
 
 self.onmessage = async (ev) => {
   const m = ev.data;
@@ -59,16 +60,19 @@ self.onmessage = async (ev) => {
       self.APP_VERSION = m.version || "";
       await init();
     } else if (m.type === "load") {
-      api.cleanup();
-      jobName = m.name;
-      inputPath = writeInput(m.name, new Uint8Array(m.bytes));
-      const r = JSON.parse(api.load(inputPath));
+      page = m.page || 0;
+      if (m.bytes) {           // ohne Daten: nur andere Seite derselben Datei
+        api.cleanup();
+        jobName = m.name;
+        inputPath = writeInput(m.name, new Uint8Array(m.bytes));
+      }
+      const r = JSON.parse(api.load(inputPath, page));
       if (!r.ok) return post({ type: "error", ...r });
       const preview = readFile(r.preview);
       post({ type: "loaded", width: r.width, height: r.height, pages: r.pages, preview }, [preview.buffer]);
     } else if (m.type === "prepare") {
       post({ type: "stage", stage: 0 });
-      const r = JSON.parse(api.prepare(inputPath));
+      const r = JSON.parse(api.prepare(inputPath, page));
       if (!r.ok) return post({ type: "error", ...r });
       const images = r.ocr_images.map(readFile);
       post({ type: "ocr", images }, images.map((i) => i.buffer));
